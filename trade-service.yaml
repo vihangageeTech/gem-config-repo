@@ -1,0 +1,48 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: trade-service
+  config:
+    import: optional:configserver:http://localhost:8888
+
+  datasource:
+    url: jdbc:postgresql://localhost:5435/tradedb
+    username: trade
+    password: trade123
+  jpa:
+    hibernate:
+      ddl-auto: update
+
+gem:
+  service:
+    url: http://localhost:8081
+
+dealer:
+  service:
+    url: http://localhost:8082
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      gemService:
+        registerHealthIndicator: true
+        slidingWindowType: COUNT_BASED
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        slowCallRateThreshold: 50
+        slowCallDurationThreshold: 2s
+
+
+  retry:
+    instances:
+      gemService:
+        maxAttempts: 3
+        waitDuration: 1s
+        enableExponentsBackoff: true
+        exponentBackoffMultiplier: 2
